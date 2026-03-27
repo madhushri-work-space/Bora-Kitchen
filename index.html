@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bora Kitchen 💜</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #2b1055, #6a3093);
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+}
+
+.app-card {
+  background: rgba(255,255,255,0.08);
+  padding: 30px;
+  border-radius: 20px;
+  width: 350px;
+  text-align: center;
+  backdrop-filter: blur(10px);
+}
+
+input {
+  width: 90%;
+  padding: 10px;
+  margin: 8px;
+  border-radius: 10px;
+  border: none;
+}
+
+button {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 15px;
+  background: linear-gradient(45deg, #a044ff, #ff6ec4);
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.result-card {
+  margin-top: 20px;
+  text-align: left;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app-card">
+  <h1>Bora Kitchen 💜</h1>
+  <p>Cook in the BTS Galaxy ✨</p>
+
+  <input id="ingredient-1" placeholder="Ingredient 1">
+  <input id="ingredient-2" placeholder="Ingredient 2">
+  <input id="ingredient-3" placeholder="Ingredient 3">
+
+  <button onclick="generateRecipe()">Cook Purple Magic ✨</button>
+
+  <div class="result-card" id="result"></div>
+</div>
+
+<script>
+const API_KEY = "AIzaSyA-dHzXjBfydB8RP42zhM98DydZKJxOXtE";
+const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + API_KEY;
+
+function generateRecipe() {
+  const ing1 = document.getElementById("ingredient-1").value;
+  const ing2 = document.getElementById("ingredient-2").value;
+  const ing3 = document.getElementById("ingredient-3").value;
+
+  const prompt = `
+You are Bora Kitchen AI.
+
+Rules:
+1. If user enters a PERSON NAME, ignore it.
+2. Identify ingredients as liquid, fruit, nut, vegetable, bakery, sweet, spice, grain etc.
+3. Use generic food category names.
+4. Create a creative purple themed dish name.
+5. Return ONLY JSON.
+
+JSON format:
+{
+"dishName": "",
+"ingredientsUsed": [],
+"steps": ["", "", ""]
+}
+
+Ingredients: ${ing1}, ${ing2}, ${ing3}
+`;
+
+  fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{
+        parts: [{ text: prompt }]
+      }]
+    })
+  })
+  .then(response => response.json())
+  .then(data => {
+    const text = data.candidates[0].content.parts[0].text;
+
+    const cleaned = text.replace(/```json/g, '').replace(/```/g, '');
+    const recipe = JSON.parse(cleaned);
+
+    displayRecipe(recipe);
+  })
+  .catch(err => {
+    document.getElementById("result").innerHTML = "Kitchen is closed. Check API key.";
+    console.error(err);
+  });
+}
+
+function displayRecipe(recipe) {
+  let html = "<h3>" + recipe.dishName + "</h3>";
+  html += "<b>Ingredients Used:</b><ul>";
+  recipe.ingredientsUsed.forEach(i => {
+    html += "<li>" + i + "</li>";
+  });
+  html += "</ul><b>Steps:</b><ol>";
+  recipe.steps.forEach(step => {
+    html += "<li>" + step + "</li>";
+  });
+  html += "</ol>";
+
+  document.getElementById("result").innerHTML = html;
+}
+</script>
+
+</body>
+</html>
